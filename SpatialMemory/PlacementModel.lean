@@ -1,6 +1,7 @@
 module
 
 public import SpatialMemory.PlacementRoot
+public import SpatialMemory.SharedTests
 
 @[expose] public section
 namespace SpatialMemory.Placement
@@ -9,24 +10,7 @@ open Real Finset Set
 
 noncomputable section
 
-/-- A physical layout, read left to right as a gap, a patch, another gap,
-another patch, and so on, closing with a final gap. Only indices below N
-are read in either array. Length zero implements an unused patch. -/
-structure Layout (N : ℕ) (h : ℝ) where
-  length : ℕ → ℝ
-  gap : ℕ → ℝ
-  tail : ℝ
-  nonneg : ∀ i < N, 0 ≤ length i ∧ 0 ≤ gap i
-  right : 0 ≤ tail
-  patches : ∑ i ∈ range N, length i = h
-  gaps : (∑ i ∈ range N, gap i) + tail = 1-h
-
 variable {N : ℕ} {β h t : ℝ}
-
-def Layout.Centered (L : Layout N h) : Prop :=
-  (∀ i < N, L.length i = h/N ∧
-    L.gap i = if i = 0 then (1-h)/(2*N) else (1-h)/N) ∧
-    L.tail = (1-h)/(2*N)
 
 /-- Exact positive-mode transfer for a binary Neumann well. The independent
 coordinate on a patch is the signed distance to the minimum of the continued

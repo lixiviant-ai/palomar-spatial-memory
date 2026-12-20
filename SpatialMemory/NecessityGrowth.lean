@@ -1,6 +1,7 @@
 module
 
 public import SpatialMemory.NecessitySelection
+public import SpatialMemory.SharedTests
 
 @[expose] public section
 
@@ -15,12 +16,6 @@ variable {Ω S E F : Type*} [MeasurableSpace Ω] [Fintype S] [Fintype E]
 /-- Upper envelope for normalized fluxes on a common box of side U ≥ 1. -/
 def envelope (α β : E → S → ℕ) (U K : ℝ) :=
   ∑ e, ∑ i, (β e i : ℝ) * K * ∏ j, U ^ α e j
-
-/-- Gross production of inventory in a local set, counting only enabled edges. -/
-def gross (α β : E → S → ℕ) (k : Ω → E → ℝ) (u : F → ℝ → Ω → S → ℝ)
-    (D : F → Ω → Set E) (f : F) (t : ℝ) (x : Ω) (Z : Set S) : ℝ := by
-  classical
-  exact ∑ e, ∑ i, if e ∈ D f x ∧ i ∈ Z then produced α β k u f t x e i else 0
 
 private theorem input_le {U : ℝ} {v : S → ℝ} (hU : 1 ≤ U) (hv : ∀ j, v j ∈ Icc (0:ℝ) U)
     (a : S → ℕ) {j : S} (hj : 0 < a j) :
@@ -84,22 +79,6 @@ theorem gross_le {U K : ℝ} (hU : 1 ≤ U) (hK : 0 ≤ K)
         (le_mul_of_one_le_right (Finset.prod_nonneg fun j _ => pow_nonneg hU' _)
           (hZ.trans (le_add_of_nonneg_left hzero)))
   next => exact mul_nonneg h₀ (add_nonneg hzero hd)
-
-/-- Integrated inventory with spatially varying local weights. -/
-def total (μ : Measure Ω) (u : F → ℝ → Ω → S → ℝ) (f : F)
-    (Z : Ω → Set S) (t : ℝ) := ∫ x, stock (u f t x) (Z x) ∂μ
-
-/-- Weak mass upper test. A spatially constant mobile part kills the diffusion
-term. Dropping all consumption leaves just gross production on the right. -/
-def MassTest (μ : Measure Ω) (α β : E → S → ℕ) (k : Ω → E → ℝ)
-    (D : F → Ω → Set E) (M : F → Set S) (u : F → ℝ → Ω → S → ℝ) : Prop :=
-  ∀ f (Z : Ω → Set S), (∀ I, MeasurableSet {x | Z x = I}) →
-    (∃ J, ∀ x, Z x ∩ M f = J) →
-    (∀ t ∈ Icc (0:ℝ) 1, Integrable (fun x => stock (u f t x) (Z x)) μ) ∧
-    ContinuousOn (total μ u f Z) (Icc 0 1) ∧
-    ∀ t ∈ Ioo (0:ℝ) 1, Integrable (fun x => gross α β k u D f t x (Z x)) μ ∧
-      ∃ v, HasDerivAt (total μ u f Z) v t ∧
-        v ≤ ∫ x, gross α β k u D f t x (Z x) ∂μ
 
 private theorem gronwall {H : ℝ → ℝ} {C b : ℝ}
     (hc : ContinuousOn H (Icc 0 1))

@@ -59,6 +59,8 @@ lake build Challenge
 python scripts/check_palomar_surface.py
 ```
 
+[SharedTests](SpatialMemory/SharedTests.lean) keeps the interval, inventory and decay definitions in the same declaration order as the Challenge. The generator reads these definitions directly from the library.
+
 The comparison configuration is [comparator.json](comparator.json). The [statement map](formalization.yaml) includes one informal account per theorem. To regenerate both comparison files, run `python scripts/generate_challenge.py` followed by `python scripts/generate_solution.py`. The checker verifies the inventory, statements, proof source restrictions and transitive axiom dependencies. Only propositional extensionality, classical choice and the quotient principle are permitted.
 
 ## Credits and review

@@ -1,5 +1,6 @@
 module
 
+public import SpatialMemory.SharedTests
 public import SpatialMemory.Activation
 public import SpatialMemory.Attraction
 public import SpatialMemory.Bins

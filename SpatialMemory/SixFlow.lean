@@ -4,6 +4,7 @@ public import SpatialMemory.SixBounds
 public import SpatialMemory.SixTarget
 public import SpatialMemory.ResidentClock
 public import SpatialMemory.Return
+public import SpatialMemory.SharedTests
 
 @[expose] public section
 
@@ -12,13 +13,6 @@ open MeasureTheory Set Filter Topology
 noncomputable section
 
 variable {Ω : Type} [MeasurableSpace Ω] [TopologicalSpace Ω]
-
-structure Fields (Ω : Type) where
-  b : ℝ → Ω → ℝ
-  c : ℝ → Ω → ℝ
-  e : ℝ → Ω → ℝ
-  y : ℝ → Ω → ℝ
-  z : ℝ → Ω → ℝ
 
 def Fields.forcing (u : Fields Ω) (a : Ω → ℝ) (m n k : ℕ) (A K L θ t : ℝ) (x : Ω) :=
   source m n k A K L θ (a x) (u.b t x) (u.c t x) (u.e t x) (u.y t x) (u.z t x)

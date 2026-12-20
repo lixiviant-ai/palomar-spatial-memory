@@ -2,20 +2,13 @@ module
 
 public import SpatialMemory.PlacementInverse
 public import Mathlib.Analysis.SpecialFunctions.Artanh
+public import SpatialMemory.SharedTests
 
 @[expose] public section
 namespace SpatialMemory.Placement
 
 open Real Set
 noncomputable section
-
-/-- A positive classical solution of u'' = q u over length l, specified by
-its initial and final logarithmic derivatives. Each piece is independently
-scaled. Full derivatives at endpoints use the continuation of that piece. -/
-def Segment (q l a b : ℝ) : Prop :=
-  0 ≤ l ∧ ∃ u v : ℝ → ℝ,
-    v 0 / u 0 = a ∧ v l / u l = b ∧
-    ∀ x ∈ Icc 0 l, 0 < u x ∧ HasDerivAt u (v x) x ∧ HasDerivAt v (q*u x) x
 
 variable {l q a b q' a' b' p s : ℝ}
 

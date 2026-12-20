@@ -1,18 +1,13 @@
 module
 
 public import SpatialMemory.Strengthened
+public import SpatialMemory.SharedTests
 
 @[expose] public section
 
 namespace SpatialMemory.Strength.Six
 open MeasureTheory Set Filter Topology
 noncomputable section
-
-/-- Twice the conserved total, less n times the conserved difference D-E.
-Only E varies in the last term when the other four fields are constant. -/
-def inventory {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) (m n : ℕ)
-    (b y z c : ℝ) (e : Ω → ℝ) : ℝ :=
-  2*b+y+(2*(m:ℝ)-1)*z+2*n*(c+∫ x, e x ∂μ)
 
 /-- The positive branch for E at fixed D-E and Y. -/
 def targetE (n : ℕ) (y δ : ℝ) : ℝ :=
@@ -142,13 +137,6 @@ theorem lateBands (μ : Measure Ω) {a : Ω → ℝ} (ha : Measurable a)
   refine le_trans (le_of_eq ?_) h
   rw [Real.div_rpow zero_le_one (by positivity),Real.one_rpow,← Real.rpow_mul ht.le,
     show 1/(k:ℝ)*(k-θ) = 1-θ/k by field_simp,← mul_div_assoc,mul_one]
-
-/-- The mean-free heat estimate on the second half of a time interval.
-The inputs bound the initial profile and the inhomogeneity separately. -/
-def HeatEstimate (μ : Measure Ω) (H : ℝ) (B F : ℝ → Ω → ℝ) (T : ℝ) : Prop :=
-  ∀ X Y : ℝ, 0 ≤ X → 0 ≤ Y → (∀ x, |B (T/2) x| ≤ X) →
-    (∀ t ∈ Icc (T/2) T, ∀ x, |F t x| ≤ Y) →
-    ∀ x, |B T x-(∫ w, B T w ∂μ)| ≤ H*(X/T+Y)
 
 theorem heatWindow {μ : Measure Ω} {H M W T : ℝ} {B F : ℝ → Ω → ℝ}
     (_hH : 0 ≤ H) (hM : 0 ≤ M) (hW : 0 ≤ W) (ht : 2 ≤ T)

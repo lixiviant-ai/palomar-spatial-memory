@@ -85,13 +85,13 @@ end SpatialMemory
 namespace SpatialMemory.Placement
 open Real Set Finset
 noncomputable section
-@copy PlacementModel Layout
+@copy SharedTests Layout
 variable {N : ℕ} {h : ℝ}
 /-- Equal patch lengths with equal interior gaps and half-gaps at the ends. -/
-@copy PlacementModel Layout.Centered
+@copy SharedTests Layout.Centered
 /-- A single patch at the left endpoint with unused intervals padded by zero. -/
 @copy PlacementModel Layout.EndPatch
-@copy PlacementSegment Segment
+@copy SharedTests Segment
 @copy PlacementODE Layout.PositiveMode
 /-- Signed angular coordinate at displacement x in a patch. -/
 @copy PlacementPhase phase
@@ -131,9 +131,9 @@ variable {Ω S E F : Type*} [MeasurableSpace Ω] [Fintype S] [Fintype E]
 @copy Gain spreadsTo
 @copy Gain DelayedComparison
 namespace Necessity
-@copy NecessityGrowth gross
-@copy NecessityGrowth total
-@copy NecessityGrowth MassTest
+@copy SharedTests gross
+@copy SharedTestsN total
+@copy SharedTests MassTest
 end Necessity
 namespace Transfer
 @copy TransferRestart marked
@@ -243,7 +243,7 @@ noncomputable section
 /-- Paired rates at position x. -/
 @copy R4_ModelNetwork rates
 /-- Conserved charge. -/
-@copy R4_ModelNetwork total
+@copy SharedTestsR total
 /-- The fourth root of the shifted time. -/
 @copy R4_Clock clock
 end
@@ -251,11 +251,11 @@ end SpatialMemory.R4
 namespace SpatialMemory.Strength.Six
 open Set Filter Topology MeasureTheory
 noncomputable section
-@copy SixTarget inventory
+@copy SharedTests inventory
 variable {Ω : Type} [MeasurableSpace Ω] [TopologicalSpace Ω]
-@copy SixTarget HeatEstimate
+@copy SharedTests HeatEstimate
 /-- Five independent scaled concentrations. The sixth equals e+a after scaling. -/
-@copy SixFlow Fields
+@copy SharedTests Fields
 /-- Mobile source in scaled variables. -/
 @copy SixFlow Fields.forcing
 /-- A common upper bound throughout the time interval. -/
@@ -263,7 +263,7 @@ variable {Ω : Type} [MeasurableSpace Ω] [TopologicalSpace Ω]
 @copy SixFlow Flow
 @copy SixFlow LocalTheory
 /-- Uniform polynomial errors for the five independent fields. -/
-@copy SixLimit Decay
+@copy SharedTests Decay
 /-- A positive detailed-balanced state with the specified invariants. -/
 @copy SixLimit Compatible
 end
@@ -728,7 +728,13 @@ IMPORT = "module\n\npublic import Mathlib\n"
 
 
 def copy_decl(module, name, supply_doc=False):
-    src = (ROOT / ("R4" if module.startswith("R4_") else "SpatialMemory") / (module.removeprefix("R4_") + ".lean")).read_text(encoding="utf-8")
+    # Disambiguate the two inventory functions by their namespaces.
+    if module in ("SharedTestsR", "SharedTestsN"):
+        ns = "R4" if module == "SharedTestsR" else "Necessity"
+        src = (ROOT / "SpatialMemory/SharedTests.lean").read_text(encoding="utf-8")
+        src = src.split("namespace SpatialMemory." + ns + "\n", 1)[1].split("end SpatialMemory." + ns, 1)[0]
+    else:
+        src = (ROOT / ("R4" if module.startswith("R4_") else "SpatialMemory") / (module.removeprefix("R4_") + ".lean")).read_text(encoding="utf-8")
     matches = [m for m in DECL.finditer(src) if m[1] == name]
     if len(matches) != 1:
         raise ValueError(f"{module}.{name}: found {len(matches)} definitions")

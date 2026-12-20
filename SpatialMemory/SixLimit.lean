@@ -2,6 +2,7 @@ module
 
 public import SpatialMemory.SixFlow
 public import SpatialMemory.ResidentLimits
+public import SpatialMemory.SharedTests
 
 @[expose] public section
 
@@ -11,14 +12,6 @@ noncomputable section
 
 variable {Ω : Type} [MeasurableSpace Ω] [TopologicalSpace Ω] {μ : Measure Ω}
     {a : Ω → ℝ} {m n k : ℕ} {A K L θ H M d D : ℝ}
-
-def Decay (u : Fields Ω) (a : Ω → ℝ) (M D : ℝ) :=
-  ∃ (Y Z : Ω → ℝ) (C : ℝ), 0 ≤ C ∧
-    (∀ x, 0 ≤ Y x ∧ 1/2 ≤ Z x ∧ (0 < a x → 0 < Y x) ∧ (a x = 0 → Y x = 0)) ∧
-    ∀ t : ℝ, 1 ≤ t → ∀ x, u.b t x ≤ 2*M/t^((3:ℝ)/4) ∧
-      u.c t x ≤ D/t^((3:ℝ)/4) ∧ u.e t x ≤ 2/t ∧
-      |u.y t x-Y x| ≤ C/t^((1:ℝ)/2) ∧ |u.z t x-Z x| ≤ C/t^((1:ℝ)/2)
-
 
 omit [MeasurableSpace Ω] [TopologicalSpace Ω] in
 lemma survivor {J t : ℝ} (s : Setup a m n k A K L θ M d D)

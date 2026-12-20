@@ -2,6 +2,7 @@ module
 
 public import R4.Model
 public import SpatialMemory.SelectionReaction
+public import SpatialMemory.SharedTests
 
 @[expose] public section
 
@@ -58,9 +59,6 @@ theorem invariant_shape (w : Fin 3 → ℝ) :
     fin_cases i <;> norm_num [src,dst,Fin.sum_univ_three,h₁,h₂] <;> ring
 
 /-- The sole conserved total is the mean of B + Y/2 + 4C. -/
-def total (b y c : ℝ → ℝ → ℝ) (t : ℝ) :=
-  (∫ x, b t x ∂vessel) + (∫ x, y t x ∂vessel) / 2 + 4 * (∫ x, c t x ∂vessel)
-
 theorem conserved (b y c : ℝ → ℝ → ℝ)
     (h : ∀ t, 0 ≤ t → ∃ g j : ℝ, (∫ x, b t x ∂vessel) - (∫ x, b 0 x ∂vessel) = -g+4*j ∧
       (∫ x, y t x ∂vessel) - (∫ x, y 0 x ∂vessel) = 2*g ∧
