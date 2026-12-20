@@ -1,0 +1,41 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "SpatialMemory.Article.cycle_recovery",
+    "SpatialMemory.Article.moment_limit",
+    "SpatialMemory.Article.arbitrarily_slow",
+    "SpatialMemory.Article.select_equilibrium",
+    "SpatialMemory.Article.entropy_budget",
+    "SpatialMemory.Article.placement_neumann_array",
+    "SpatialMemory.Article.placement_root_exists",
+    "SpatialMemory.Article.placement_neumann_design",
+    "SpatialMemory.Article.placement_optimal_sequence",
+    "SpatialMemory.Article.placement_correction",
+    "SpatialMemory.Article.seeding_iff",
+    "SpatialMemory.Article.selected_restart",
+    "SpatialMemory.Article.descending_orders",
+    "SpatialMemory.Article.uniform_restart",
+    "SpatialMemory.Article.persistence_iff",
+    "SpatialMemory.Article.ambient_limit",
+    "SpatialMemory.Article.two_orders",
+    "SpatialMemory.Article.free_heat",
+    "SpatialMemory.Article.emerging_charges",
+    "SpatialMemory.Article.siphon_support",
+    "SpatialMemory.Article.core_decay",
+    "SpatialMemory.Article.spatial_siphon",
+    "SpatialMemory.Article.interval_extinction",
+    "SpatialMemory.Article.constant_extinction",
+    "SpatialMemory.Article.ordered_cuts",
+    "SpatialMemory.Article.matrix_criterion",
+    "SpatialMemory.Article.subdivision",
+    "SpatialMemory.Article.grouped_cancellation",
+    "SpatialMemory.Article.projection_step",
+    "SpatialMemory.Article.layout_limit"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

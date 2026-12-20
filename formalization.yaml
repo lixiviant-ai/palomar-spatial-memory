@@ -1,0 +1,387 @@
+version: v0.4
+project:
+  name: Spatial Memory and Global Attraction in Complex-Balanced Reaction Networks with Immobile Species
+  description: AIM problem 484 asks whether bounded global classical solutions of complex-balanced reaction-diffusion
+    systems with positive diffusivities converge to the positive equilibrium even when their class contains
+    boundary equilibria. We ask how attraction can fail when some species cannot diffuse. On a reflecting
+    interval we construct a three-species solution with a positive compatible equilibrium. All species
+    activate, yet the sole mobile concentration tends uniformly to zero. One rate pair vanishes at an
+    endpoint. A six-species example retains constant positive rates and initial concentrations bounded
+    away from zero. A conserved difference between immobile concentrations controls how long each site
+    remains reactive. Under a band-volume condition and classical local solution, heat and continuation
+    hypotheses, we prove global existence for the selected flow and uniform convergence to a boundary
+    state for sufficiently large rate parameter and then sufficiently small positive amplitude. For bounded
+    families we relate activation, mobile persistence and late lower-tail control under explicit restart
+    assumptions. Given that late control and the weak evolution tests, uniform attraction is equivalent
+    to asymptotic agreement on conservation laws exposed as reaction regions disappear. We also give tests
+    for spatial compatibility and coercivity, characterize optimal interval arrays among positive Neumann
+    modes and derive sharp worst-case decay for fixed profiles under spectral hypotheses.
+  authors:
+  - Michael Mislan
+  license: Apache-2.0
+  responsible_maintainers:
+  - Michael Mislan
+classification:
+  arxiv:
+  - math.AP
+  - math.DS
+  - q-bio.MN
+  msc2020:
+  - 35K57
+  - 35B40
+  - 35P15
+  - 80A30
+  - 92C45
+sources:
+- title: Spatial Memory and Global Attraction in Complex-Balanced Reaction Networks with Immobile Species
+  authors:
+  - Michael Mislan
+  type: paper
+  relationship: formalizes
+  location: 20 December 2026 manuscript, Sections 1-7 and Appendix B
+- title: Global attraction for complex-balanced reaction-diffusion with boundary equilibria
+  type: other
+  relationship: background
+  location: AIM problem 484, https://github.com/MColbrook/AIM/blob/24edaadc6bb272737d8da0745c662c992db07b22/problems/484-complex-balanced-pde-global-attractor.md
+  author_endorsement: not-contacted
+- title: Global attraction and uniform relaxation in complex-balanced reaction-diffusion systems
+  type: paper
+  relationship: background
+  location: Theorems 1.1-1.2, https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000263&version=1
+    and https://github.com/lixiviant-ai/palomar-spatial-uniform-relaxation/tree/ea1a68548503c881d15778604a70408075cbcc3a
+  author_endorsement: not-contacted
+  authors:
+  - Michael Mislan
+- title: Uniform permanence of endotactic reaction networks with measurable rates
+  type: paper
+  relationship: background
+  location: Sections 3-5, fixed-start permanence. https://palomar-registry.org/entry?id=PALOMAR-2026-10-09-000015&version=1
+  author_endorsement: not-contacted
+  authors:
+  - Michael Mislan
+- title: Boundedness and persistence of weakly reversible mass-action systems
+  type: paper
+  relationship: background
+  location: Lemma 2.1 and Corollary 2.2, https://github.com/openai/math/tree/adc7f1241b42e322a6451854ab7e4b4c146bf78a
+  author_endorsement: not-contacted
+  authors:
+  - OpenAI
+- title: Indirect diffusion effect in degenerate reaction-diffusion systems
+  type: article
+  relationship: background
+  location: SIAM J. Math. Anal. 52 (2020), 4314-4361. doi:10.1137/20M1319930
+  author_endorsement: not-contacted
+  authors:
+  - A. Einav
+  - J. J. Morgan
+  - B. Q. Tang
+- title: On the equilibriation of chemical reaction-diffusion systems with degenerate reactions
+  type: article
+  relationship: background
+  location: SIAM J. Math. Anal. 58 (2026), 276-307. doi:10.1137/24M1713776
+  author_endorsement: not-contacted
+  authors:
+  - L. Desvillettes
+  - K. D. Phung
+  - B. Q. Tang
+- title: Analysis of Heat Equations on Domains
+  type: other
+  relationship: background
+  location: Book, Princeton University Press (2005), heat kernels and semigroups
+  author_endorsement: not-contacted
+  authors:
+  - E. M. Ouhabaz
+related_formalizations:
+- id: https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000263&version=1
+  relationship: other
+  note: The finite-dimensional selection argument adapts the companion proof. The relevant Lean sources
+    are included here.
+- id: https://palomar-registry.org/entry?id=PALOMAR-2026-10-09-000015&version=1
+  relationship: other
+  note: Fixed-start permanence is an external input. The present library proves the uniform restart reduction.
+status:
+  scope: The 30 compared results include both extinction examples, support and mobile estimates, target
+    selection, dissipation, seeding, the emerging-charge criterion, the mobile persistence equivalence,
+    spatial compatibility, order descent, the matrix characterization and spectral comparisons. The proof
+    library also contains the integrability extension, boundary-law arguments, transfer estimates, subdivision,
+    coupled-mode approximation and nonlinear impulse estimates. The numerical checks are separate.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - Gemini Neon
+    - GPT Astra 6.3
+    - GPT-6
+    framework: Codex
+    tool_setup: Parallel formal development and verification in Lean 4.35 with Mathlib. Model attribution
+      as supplied by the author and the proof environment.
+    cost:
+      wall_time: not tracked
+      spend_usd: subscription-based
+      hardware: local machine
+  spend_usd: subscription-based
+  notes: The author directed the work and identified Gemini Neon and GPT Astra 6.3 as the main AI tools.
+    OpenAI Codex assisted with mathematical development, numerical checks, Lean proofs and manuscript
+    preparation.
+fidelity:
+  divergences: The vessel carries probability measure. Statements use specified measurable or pointwise
+    representatives, finite species and edge sets and nonnegative times. For the general criteria, solutions,
+    active lists, a bounded positive compatible witness and the passage from the PDE to weak tests are
+    supplied. Inactive coordinates are padded with the reference when taking logarithms. The charge criterion
+    fixes one mobile list, normalizes whole lifts and uses the sum of coordinate absolute errors. The
+    fixed-class test uses common tags and target. Restart invokes projected fixed-start permanence. The
+    transfer results use scalar truncation and heat comparison, or mass and differentiable energy tests
+    with Poincare. Necessity of the cut test needs empty initial mobile pools for each catalyst seed.
+    Placement is compared on positive Neumann modes, with zero-length padding. Identification with the
+    heat norm is classical. The family envelope uses abstract restriction, compact form, eigenpair, semigroup
+    and Poisson hypotheses. The common-diffusivity statement tests diffusion only on its positive-time
+    domain. The sharp constant is in the symmetric norm. The interval model constructs a mild solution
+    by uniform graph closure. In the constant-rate result P identifies the chosen classical solution.
+    The flow assumptions include positivity, regularity, mass, a half-interval Neumann estimate and continuation.
+    LocalTheory supplies a zero-amplitude solution and finite-time dependence. The smooth difference is
+    a supporting specialization. The matrix comparison is for bounded perturbations of measurable finite-dimensional
+    operators on an atomless vessel. The broader spectral arguments use explicit analytic estimates. No
+    general existence or unconditional persistence theorem is claimed.
+review:
+  status: self-assessed
+  notes: Agent-assisted statement and proof review. No independent human review is claimed.
+alignment:
+  namespace: SpatialMemory.Article
+  statements:
+  - source: Paper, Example 1.2
+    lean: SpatialMemory.Article.cycle_recovery
+    module: Solution
+    status: proved
+    note: Section 1. Under the Cycle identities with positive growth and heat minorization, a common core
+      of positive measure and seed floor gives exponential pointwise and mean-square recovery for t ≥
+      1. Iterate a one-unit damped heat average on the two deficits. A seeded core reduces their common
+      weighted bound, giving pointwise and integrated square estimates.
+  - source: Paper, Example 1.2
+    lean: SpatialMemory.Article.moment_limit
+    module: Solution
+    status: proved
+    note: Section 1. For positive growth and measurable seeds in [0,1], every positive finite power of
+      the support error converges in mean. Use the logistic formula and dominated convergence for every
+      positive finite power. Holes remain holes.
+  - source: Paper, Example 1.2
+    lean: SpatialMemory.Article.arbitrarily_slow
+    module: Solution
+    status: proved
+    note: Section 1. If the fixed support has positive mass outside the core, one can choose a seed for
+      each prescribed positive envelope tending to zero. On a second countable Hausdorff space with null
+      singletons, split the positive part outside the core and choose delayed seeds. The ratio diverges
+      for real times, even for a nonmonotone positive envelope tending to zero.
+  - source: Paper, Lemma 2.1
+    lean: SpatialMemory.Article.select_equilibrium
+    module: Solution
+    status: proved
+    note: Entropy selection at fixed active lists, with the initial conserved quantities represented by
+      an arbitrary bounded positive compatible witness. Minimize the exponential dual first along local
+      laws and then over mobile charges. The positive target is unique almost everywhere, stationary after
+      removing padding, and minimizes entropy by an exact splitting identity.
+  - source: Paper, Section 2, equation (3)
+    lean: SpatialMemory.Article.entropy_budget
+    module: Solution
+    status: proved
+    note: Equation (3). The regularized weak chain rule gives the uniform budget and the full dissipation
+      inequality on every closed time window. Take the common regularization to zero by a uniform lower
+      estimate and Fatou. Complex balance converts production to the stated diffusion and reaction dissipation.
+  - source: Paper, Theorem 6.1
+    lean: SpatialMemory.Article.placement_neumann_array
+    module: Solution
+    status: proved
+    note: Theorem 6.1. For β > 0, 0 < h < 1 and N ≥ 1, the eigenvalues of positive Neumann modes lie between
+      two attained extremes. Only the centered array attains the upper bound. Compare angular excursions
+      through patches and gaps. Construct both extremal positive modes and characterize equality at the
+      centered maximum for 0 < h < 1 and N positive.
+  - source: Paper, Theorem 6.1
+    lean: SpatialMemory.Article.placement_root_exists
+    module: Solution
+    status: proved
+    note: The characteristic equation has a unique root in the spectral interval. For positive loading
+      and scale and coverage strictly between zero and one, use monotonicity and endpoint signs to isolate
+      the unique root strictly between zero and the killing strength.
+  - source: Paper, Section 6.1
+    lean: SpatialMemory.Article.placement_neumann_design
+    module: Solution
+    status: proved
+    note: Section 6.1. Attainability of a positive target rate is a single sign test. A positive target
+      rate is attainable as a lower bound exactly when the centered residual is nonpositive. This uses
+      the attained maximum.
+  - source: Paper, Section 6.1
+    lean: SpatialMemory.Article.placement_optimal_sequence
+    module: Solution
+    status: proved
+    note: Section 6.1. Array rates increase strictly with the number of patches and converge to diluted
+      loading. Compare roots for successive positive patch counts. The limiting rate is loading times
+      coverage, with no condition on index zero.
+  - source: Paper, Section 6.1
+    lean: SpatialMemory.Article.placement_correction
+    module: Solution
+    status: proved
+    note: Section 6.1. For 0 < h < 1, r > 0 and a root in (0,β), the finite subdivision correction has
+      a uniform fourth-order remainder. The array has r = 2N. Bound the error after the quadratic subdivision
+      correction by 2*(beta*h)^3/(9*r^4) for every positive scale r, with r=2N for the array.
+  - source: Paper, Lemma 2.2
+    lean: SpatialMemory.Article.seeding_iff
+    module: Solution
+    status: proved
+    note: Lemma 2.2. Finite-window activation is equivalent to the two seeding conditions under the weak
+      mass test and delayed lower comparison. Discard small categories of sites and propagate positive
+      floors by the finite reaction rules. The reverse implication uses the weak mass estimate for each
+      possible siphon.
+  - source: Paper, Lemma 5.2
+    lean: SpatialMemory.Article.selected_restart
+    module: Solution
+    status: proved
+    note: Lemma 5.2. A selected family of active pairs whose indicators pass the two seeding tests suffices
+      for restart under shifted comparison. Apply the indicator supply test on the family of time shifts
+      with common delayed comparisons to recover late lower tails.
+  - source: Paper, Theorem 5.1
+    lean: SpatialMemory.Article.descending_orders
+    module: Solution
+    status: proved
+    note: Theorem 5.1. A scalar convex truncation inequality and high-order heat comparison imply late
+      tail control from activation for balanced layers. Layer balance and a scalar truncation test control
+      the volume of depleted species. Higher-order heat comparison allows induction down the orders.
+  - source: Paper, Lemma 4.1
+    lean: SpatialMemory.Article.uniform_restart
+    module: Solution
+    status: proved
+    note: '**Lemma 4.1.** For a weakly reversible network with positive rate bounds, a common floor for
+      initial points in the positive box follows from fixed-start permanence, uniformly over rate histories
+      and finite horizons. Compare translated nearby starting states to a reference start and use a finite
+      cover. Fixed-start permanence across bounded rate histories is assumed.'
+  - source: Paper, Theorem 4.2
+    lean: SpatialMemory.Article.persistence_iff
+    module: Solution
+    status: proved
+    note: '**Theorem 4.2.** With finite-window activation, unit-delay heat comparison and fixed-start
+      permanence on projected networks, mobile persistence is equivalent to uniform late control of the
+      active lower tails. Restart the projected immobile networks after heat comparison bounds mobile
+      factors. The reverse uses late lower tails directly on the vessel.'
+  - source: Paper, Corollary 7.1
+    lean: SpatialMemory.Article.ambient_limit
+    module: Solution
+    status: proved
+    note: '**Theorem 7.1.** Sharp uniform envelope over all positive measurable layouts, with isometric
+      inclusion of the form domain into ambient L². The classical spectral and Poisson data are inputs.
+      The index zero of g and ψ is unused. Earlier coefficients vanish; the displayed order may itself
+      have zero coefficient. Compactness of the form controls restrictions uniformly on small layouts.
+      Repeated Poisson tests identify the first surviving coefficient. Optimizing over volume and shrinking
+      balls gives the exact supremum limit for ambient data.'
+  - source: Paper, Corollary 7.1
+    lean: SpatialMemory.Article.two_orders
+    module: Solution
+    status: proved
+    note: '**Theorem 7.1.** Unequal diffusivities guarantee a nonzero first or second coefficient for
+      nonzero initial data. On the mean-zero space, injectivity of the inverse Laplacian and unequal diffusivities
+      rule out simultaneous cancellation of the first two coefficients for nonzero data.'
+  - source: Paper, Corollary 7.1
+    lean: SpatialMemory.Article.free_heat
+    module: Solution
+    status: proved
+    note: '**Theorem 7.1.** With a common diffusivity, cancellation of the first Poisson projection leaves
+      pure heat flow. The hypotheses describe the two weak equations in symmetric coordinates with diffusion
+      tested on its positive-time domain. With common diffusivity the initial cancellation is preserved
+      by free heat flow. A difference energy inequality on the operator domain proves equality for all
+      nonnegative times.'
+  - source: Paper, Theorem 3.1
+    lean: SpatialMemory.Article.emerging_charges
+    module: Solution
+    status: proved
+    note: Theorem 3.1. For a fixed mobile list, with reference padding, weak mass and chain tests and
+      late lower-tail control, either uniform convergence test is equivalent to Emerg. Subtract a retained
+      charge at a low-dissipation time. Exponential duality controls the entropy gap uniformly in compatible
+      targets. Finite-window leakage and integrated entropy control prove both equivalences under late
+      lower-tail control.
+  - source: Paper, Theorem 1.1
+    lean: SpatialMemory.Article.siphon_support
+    module: Solution
+    status: proved
+    note: A purely immobile siphon preserves its support in any bounded nonnegative mass-action evolution.
+      Bound every monomial that uses a siphon species by its total times a fixed box constant. Two integrating
+      factors preserve the zero set.
+  - source: Paper, Theorem 1.1
+    lean: SpatialMemory.Article.core_decay
+    module: Solution
+    status: proved
+    note: Given the energy inequality, variance and core bounds, any positive rate satisfying both displayed
+      constraints gives exponential decay. Control the missing mean by the dissipation on the core and
+      then integrate the weighted energy.
+  - source: Paper, Theorem 4.5
+    lean: SpatialMemory.Article.spatial_siphon
+    module: Solution
+    status: proved
+    note: With positive piece weights and nonnegative data, a strictly positive compatible array exists
+      exactly when no nonzero nonnegative conservation law with common mobile weights is supported on
+      the missing coordinates. Separate positive increments from local reaction changes and mobile exchanges.
+      Divide the separator by the positive piece weights to obtain common mobile coefficients.
+  - source: Paper, Theorem 4.6
+    lean: SpatialMemory.Article.interval_extinction
+    module: Solution
+    status: proved
+    note: Theorem 4.6. For 0 < A ≤ 10⁻³⁰ the constructed reflecting solution is positive for t > 0 on
+      (0,1]. Its only mobile species vanishes uniformly as t grows despite activation and a positive compatible
+      target. One rate pair vanishes at x = 0. Construct the reflecting solution by uniform approximation
+      and contraction. The pointwise upper bound 2A/(1+A^2 t)^(3/4) forces the mobile mean to vanish despite
+      activation and compatibility.
+  - source: Paper, Theorem 4.7 and Corollary 4.8
+    lean: SpatialMemory.Article.constant_extinction
+    module: Solution
+    status: proved
+    note: Theorem 4.7. Under the order and band hypotheses, for sufficiently large K and any solution
+      predicate satisfying LocalTheory, all sufficiently small A > 0 admit a global selected flow and
+      a positive compatible equilibrium. The scaled mobile field is O(t^(-3/4)) and the fields converge
+      uniformly to a boundary state. Flow includes the heat and continuation estimates. Here k >= 2, n
+      >= k+6, 2k <= 3m, theta >= 3k/4 and L >= 3k. The continuous difference a takes values in [0,1].
+      The mass of h <= a <= 2h must be at least rho times h^(k-theta) for all sufficiently small h > 0,
+      with rho > 0. The library verifies the smooth example a(x)=x^2 on the unit interval. Derive a catalyst
+      floor, control the two exchange fluxes, close the mobile mean comparison, continue globally and
+      sum the uniform tails. A scalar intermediate value argument supplies a positive target with the
+      same invariants.
+  - source: Paper, Theorem 5.4
+    lean: SpatialMemory.Article.ordered_cuts
+    module: Solution
+    status: proved
+    note: For the stated reaction cut, weak deficit test and heat comparison, activation implies late
+      lower-tail control. Apply the sign condition pointwise and descend through orders using deficit
+      monotonicity.
+  - source: Paper, Theorem 5.5
+    lean: SpatialMemory.Article.matrix_criterion
+    module: Solution
+    status: proved
+    note: For uniformly bounded measurable finite-dimensional fields on the stated atomless probability
+      space, the uniform joint distance estimate is equivalent to an almost-everywhere resident gap and
+      an integrated mobile gap after orthogonal elimination. Use orthogonal elimination and a measurable
+      minimum-norm inverse for sufficiency. Test localized resident perturbations and truncated exact
+      lifts for necessity.
+  - source: Paper, Section 6.2
+    lean: SpatialMemory.Article.subdivision
+    module: Solution
+    status: proved
+    note: The cell and gradient estimates yield a global bound on the quadratic energy. Combine the two
+      error terms by a weighted square inequality.
+  - source: Paper, Theorem 7.2
+    lean: SpatialMemory.Article.grouped_cancellation
+    module: Solution
+    status: proved
+    note: Vanishing successive powers at distinct diffusivity parameters force all grouped coefficients
+      to vanish. Invert the Vandermonde system pointwise.
+  - source: Paper, Theorem 7.2
+    lean: SpatialMemory.Article.projection_step
+    module: Solution
+    status: proved
+    note: The inverse-power recurrence eliminates every earlier vanishing projection. Iterate the eigenfunction
+      identity up to the first potentially nonzero term.
+  - source: Paper, Theorem 7.2
+    lean: SpatialMemory.Article.layout_limit
+    module: Solution
+    status: proved
+    note: Uniform approximation by patch averages and a localizing family determine the worst scaled norm.
+      Bound every average by the maximum and use the localizing path for the lower bound.
+acknowledgements: Built on Lean and Mathlib. The local selection proof adapts the Apache-2.0 equilibrium
+  proof in the cited spatial relaxation archive.
