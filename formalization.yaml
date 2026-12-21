@@ -20,10 +20,12 @@ project:
 
 
     For bounded families we relate activation, mobile persistence and late lower-tail control under restart
-    assumptions. Given that late control and the weak evolution tests, uniform attraction is equivalent
-    to asymptotic agreement on conservation laws exposed as reaction regions disappear. We also give tests
-    for spatial compatibility and coercivity, characterize optimal interval arrays among positive Neumann
-    modes and derive sharp worst-case decay for fixed profiles under spectral hypotheses.'
+    assumptions. For compatible families with fixed ambient rates and mobile list, late lower-tail control,
+    a mobile Poincare inequality and the weak entropy and charge tests, uniform attraction in entropy
+    or L1 is equivalent to asymptotic agreement on conservation laws exposed as reaction regions disappear.
+    Each tested spatially averaged reaction flux must be integrable in time on every balance window. We
+    also give tests for spatial compatibility and coercivity, characterize optimal interval arrays among
+    positive Neumann modes and derive sharp worst-case decay for fixed profiles under spectral hypotheses.'
   authors:
   - Michael Mislan
   license: Apache-2.0
@@ -114,7 +116,9 @@ status:
     selection, dissipation, seeding, the emerging-charge criterion, the mobile persistence equivalence,
     spatial compatibility, order descent, the matrix characterization and spectral comparisons. The proof
     library also contains the integrability extension, boundary-law arguments, transfer estimates, subdivision,
-    coupled-mode approximation and nonlinear impulse estimates. The numerical checks are separate.
+    coupled-mode approximation and nonlinear impulse estimates. The grouped cancellation, recurrence and
+    layout limit are steps in the spectral argument. The full nonlinear PDE analysis and numerical checks
+    are separate.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -141,14 +145,17 @@ fidelity:
     representatives, finite species and edge sets and nonnegative times. For the general criteria, solutions,
     active lists, a bounded positive compatible witness and the passage from the PDE to weak tests are
     supplied. Inactive coordinates are padded with the reference when taking logarithms. The charge criterion
-    fixes one mobile list, normalizes whole lifts and uses the sum of coordinate absolute errors. The
-    fixed-class test uses common tags and target. Restart invokes projected fixed-start permanence. The
-    transfer results use scalar truncation and heat comparison, or mass and differentiable energy tests
-    with Poincare. Both truncation tests require spatial integrability of the tested flux at almost every
-    time on each window and time integrability of its spatial integral. Necessity of the cut test needs
-    empty initial mobile pools for each catalyst seed. Placement is compared on positive Neumann modes,
-    with zero-length padding. Identification with the heat norm is classical. The family envelope uses
-    abstract restriction, compact form, eigenpair, semigroup and Poisson hypotheses. The common-diffusivity
+    fixes one mobile list, normalizes whole lifts and uses the sum of coordinate absolute errors. For
+    every admissible weight on each [0,t], the signed reaction flux must be spatially integrable at almost
+    every time and its spatial average integrable in time. The same requirements apply on the subintervals
+    in the extension without a common ceiling. The heat law in the catalyst example uses integrable lag
+    weights. The fixed-class test uses common tags and target. Restart invokes projected fixed-start permanence.
+    The transfer results use scalar truncation and heat comparison, or mass and differentiable energy
+    tests with Poincare. Both truncation tests require spatial integrability of the tested flux at almost
+    every time on each window and time integrability of its spatial integral. Necessity of the cut test
+    needs empty initial mobile pools for each catalyst seed. Placement is compared on positive Neumann
+    modes, with zero-length padding. Identification with the heat norm is classical. The family envelope
+    uses abstract restriction, compact form, eigenpair, semigroup and Poisson hypotheses. The common-diffusivity
     statement tests diffusion only on its positive-time domain. The sharp constant is in the symmetric
     norm. The interval model constructs a mild solution by uniform graph closure. In the constant-rate
     result P is arbitrary. The conclusion supplies a global Flow satisfying P. For the classical application,
@@ -168,10 +175,10 @@ alignment:
     lean: SpatialMemory.Article.cycle_recovery
     module: Solution
     status: proved
-    note: Section 1. Under the Cycle identities with positive growth and heat minorization, a common core
-      of positive measure and seed floor gives exponential pointwise and mean-square recovery for t ≥
-      1. Iterate a one-unit damped heat average on the two deficits. A seeded core reduces their common
-      weighted bound, giving pointwise and integrated square estimates.
+    note: Section 1. Under the Cycle identities with integrable lag weights, positive growth and heat
+      minorization, a common core of positive measure and seed floor gives exponential pointwise and mean-square
+      recovery for t ≥ 1. Iterate a one-unit damped heat average on the two deficits. A seeded core reduces
+      their common weighted bound, giving pointwise and integrated square estimates.
   - source: Paper, Example 1.2
     lean: SpatialMemory.Article.moment_limit
     module: Solution
@@ -183,9 +190,10 @@ alignment:
     lean: SpatialMemory.Article.arbitrarily_slow
     module: Solution
     status: proved
-    note: Section 1. If the fixed support has positive mass outside the core, one can choose a seed for
-      each prescribed positive envelope tending to zero. On a second countable Hausdorff space with null
-      singletons, split the positive part outside the core and choose delayed seeds. The ratio diverges
+    note: Section 1. For positive growth and a fixed measurable support with positive mass outside the
+      core, a measurable seed equal to one on the core can make the L¹ error divided by any prescribed
+      positive envelope tending to zero diverge to infinity. On a second countable Hausdorff space with
+      null singletons, split the positive part outside the core and choose delayed seeds. The ratio diverges
       for real times, even for a nonmonotone positive envelope tending to zero.
   - source: Paper, Lemma 2.1
     lean: SpatialMemory.Article.select_equilibrium
@@ -199,9 +207,10 @@ alignment:
     lean: SpatialMemory.Article.entropy_budget
     module: Solution
     status: proved
-    note: Equation (3). The regularized weak chain rule gives the uniform budget and the full dissipation
-      inequality on every closed time window. Take the common regularization to zero by a uniform lower
-      estimate and Fatou. Complex balance converts production to the stated diffusion and reaction dissipation.
+    note: Equation (3). The regularized chain rule gives a uniform budget. On each closed window, even
+      from time zero, the dissipation is integrable in time and bounded in integral by the entropy drop.
+      Take the common regularization to zero by a uniform lower estimate and Fatou. Complex balance converts
+      production to the stated diffusion and reaction dissipation.
   - source: Paper, Theorem 6.1
     lean: SpatialMemory.Article.placement_neumann_array
     module: Solution
@@ -282,44 +291,47 @@ alignment:
     lean: SpatialMemory.Article.ambient_limit
     module: Solution
     status: proved
-    note: '**Theorem 7.1.** Sharp uniform envelope over all positive measurable layouts, with isometric
+    note: '**Corollary 7.1.** Sharp uniform envelope over all positive measurable layouts, with isometric
       inclusion of the form domain into ambient L². The classical spectral and Poisson data are inputs.
-      The index zero of g and ψ is unused. Earlier coefficients vanish; the displayed order may itself
+      The index zero of g and ψ is unused. Earlier coefficients vanish. The displayed order may itself
       have zero coefficient. Compactness of the form controls restrictions uniformly on small layouts.
-      Repeated Poisson tests identify the first surviving coefficient. Optimizing over volume and shrinking
-      balls gives the exact supremum limit for ambient data.'
+      Repeated Poisson tests give the coefficient at the specified order, including the case when it vanishes.
+      Optimizing over volume and shrinking balls gives the exact supremum limit for ambient data.'
   - source: Paper, Corollary 7.1
     lean: SpatialMemory.Article.two_orders
     module: Solution
     status: proved
-    note: '**Theorem 7.1.** Unequal diffusivities guarantee a nonzero first or second coefficient for
-      nonzero initial data. On the mean-zero space, injectivity of the inverse Laplacian and unequal diffusivities
-      rule out simultaneous cancellation of the first two coefficients for nonzero data.'
+    note: '**Corollary 7.1.** With injective G, positive weights and distinct positive diffusivities,
+      nonzero initial data give a nonzero first or second coefficient. On the mean-zero space, injectivity
+      of the inverse Laplacian and unequal diffusivities rule out simultaneous cancellation of the first
+      two coefficients for nonzero data.'
   - source: Paper, Corollary 7.1
     lean: SpatialMemory.Article.free_heat
     module: Solution
     status: proved
-    note: '**Theorem 7.1.** With a common diffusivity, cancellation of the first Poisson projection leaves
-      pure heat flow. The hypotheses describe the two weak equations in symmetric coordinates with diffusion
-      tested on its positive-time domain. With common diffusivity the initial cancellation is preserved
-      by free heat flow. A difference energy inequality on the operator domain proves equality for all
-      nonnegative times.'
+    note: '**Corollary 7.1.** With a common diffusivity, cancellation of the first Poisson projection
+      leaves pure heat flow. The hypotheses describe the two weak equations in symmetric coordinates with
+      diffusion tested on its positive-time domain. With common diffusivity the initial cancellation is
+      preserved by free heat flow. A difference energy inequality on the operator domain proves equality
+      for all nonnegative times.'
   - source: Paper, Theorem 3.1
     lean: SpatialMemory.Article.emerging_charges
     module: Solution
     status: proved
-    note: Theorem 3.1. For a fixed mobile list, with reference padding, weak mass and chain tests and
-      late lower-tail control, either uniform convergence test is equivalent to Emerg. Subtract a retained
-      charge at a low-dissipation time. Exponential duality controls the entropy gap uniformly in compatible
-      targets. Finite-window leakage and integrated entropy control prove both equivalences under late
-      lower-tail control.
+    note: Theorem 3.1. With a fixed mobile list, compatible padded states, the entropy and charge tests
+      and late lower-tail control, each uniform attraction test is equivalent to Emerg. On every [0,t]
+      each tested flux is spatially integrable a.e. in time and its spatial average is time integrable.
+      Compatibility gives integrable endpoint pairings. Integrate the signed flux bound over the balance
+      window to control drift by the omitted volume. Subtract a retained charge at a low-dissipation time.
+      Exponential duality controls the entropy gap uniformly in compatible targets. Finite-window leakage
+      and integrated entropy control prove both equivalences under late lower-tail control.
   - source: Paper, Theorem 1.1
     lean: SpatialMemory.Article.siphon_support
     module: Solution
     status: proved
-    note: A purely immobile siphon preserves its support in any bounded nonnegative mass-action evolution.
-      Bound every monomial that uses a siphon species by its total times a fixed box constant. Two integrating
-      factors preserve the zero set.
+    note: The sum on an immobile siphon is positive at time t ≥ 0 exactly when it is positive initially,
+      under the box, continuity and resident ODE hypotheses. Bound every monomial that uses a siphon species
+      by its total times a fixed box constant. Two integrating factors preserve the zero set.
   - source: Paper, Theorem 1.1
     lean: SpatialMemory.Article.core_decay
     module: Solution
@@ -393,13 +405,14 @@ alignment:
     lean: SpatialMemory.Article.projection_step
     module: Solution
     status: proved
-    note: The inverse-power recurrence eliminates every earlier vanishing projection. Iterate the eigenfunction
-      identity up to the first potentially nonzero term.
+    note: Iterating the recurrence through j earlier cancellations leaves the terminal coefficient and
+      the jth projection. Iterate the eigenfunction identity up to the first potentially nonzero term.
   - source: Paper, Theorem 7.2
     lean: SpatialMemory.Article.layout_limit
     module: Solution
     status: proved
-    note: Uniform approximation by patch averages and a localizing family determine the worst scaled norm.
-      Bound every average by the maximum and use the localizing path for the lower bound.
+    note: Uniform approximation by integrable patch averages, a positive scale attaining the global peak
+      and a localizing path determine the limiting scaled supremum. Bound every average by the maximum
+      and use the localizing path for the lower bound.
 acknowledgements: Built on Lean and Mathlib. The local selection proof adapts the Apache-2.0 equilibrium
   proof in the cited spatial relaxation archive.

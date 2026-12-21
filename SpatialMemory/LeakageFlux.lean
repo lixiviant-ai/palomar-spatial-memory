@@ -61,12 +61,18 @@ private theorem point_zero {D : Set E} {k₀ : E → ℝ} {v b : S → ℝ}
 
 /-- Weak reaction balance tested against a vector with constant mobile
 coordinates. The evolving concentration is paired after subtraction of
-its time-independent target. -/
+its time-independent target. Require integrable charge slices and test
+the same flux for spatial and temporal integrability before accumulation. -/
 def ChargeTest (μ : Measure Ω) (mobile : Set S) (s : F → ℝ → Sample Ω P S)
     (α β : E → S → ℕ) (k : F → Ω → E → ℝ) : Prop :=
   ∀ f t, 0 ≤ t → ∀ w : P → S → ℝ, (∀ p q, ∀ i ∈ mobile, w p i = w q i) →
+    let flux := fun (a : ℝ) (x : Ω) =>
+      w ((s f a).cell x) ⬝ᵥ reaction α β (k f x) ((s f a).value x)
+    Integrable ((s f t).pair w) μ ∧
+    (∀ᵐ a ∂volume.restrict (Icc 0 t), Integrable (flux a) μ) ∧
+    IntegrableOn (fun a => ∫ x, flux a x ∂μ) (Icc 0 t) volume ∧
     (∫ x, (s f t).pair w x ∂μ) - (∫ x, (s f 0).pair w x ∂μ) =
-      ∫ a in Icc 0 t, ∫ x, w ((s f a).cell x) ⬝ᵥ reaction α β (k f x) ((s f a).value x) ∂μ
+      ∫ a in Icc 0 t, ∫ x, flux a x ∂μ
 
 /-- The directional flux is supported on the union of omitted cells. -/
 theorem leakage_bound {U K t : ℝ} {D : P → Set E} (hU : 0 ≤ U) (hK : 0 ≤ K)
@@ -95,15 +101,16 @@ theorem leakage_bound {U K t : ℝ} {D : P → Set E} (hU : 0 ≤ U) (hK : 0 ≤
     rw [← Real.norm_eq_abs]
     exact (norm_le_pi_norm (w p) i).trans ((norm_le_pi_norm w p).trans hw.2)
   unfold charge
-  rw [h f t ht w hw.1.2.1, ← hmass]
+  obtain ⟨_,hspace,htime,hbal⟩ := h f t ht w hw.1.2.1
+  rw [hbal, ← hmass]
   apply abs_integral_le_integral_abs.trans
   let g := fun _ : ℝ => μ.real B * H
   have hg : IntegrableOn g (Icc 0 t) volume := by
     exact integrableOn_const (by simp)
-  refine (integral_mono_of_nonneg (Filter.Eventually.of_forall fun _ => abs_nonneg _) hg ?_).trans ?_
-  · filter_upwards [ae_restrict_mem measurableSet_Icc] with a ha
+  refine (integral_mono_ae htime.integrable.abs hg ?_).trans ?_
+  · filter_upwards [ae_restrict_mem measurableSet_Icc, hspace] with a ha hi
     apply abs_integral_le_integral_abs.trans
-    refine (integral_mono_of_nonneg (Filter.Eventually.of_forall fun _ => abs_nonneg _)
+    refine (integral_mono_ae hi.abs
       ((integrable_const H).indicator hmB) ?_).trans ?_
     · apply Filter.Eventually.of_forall
       intro x

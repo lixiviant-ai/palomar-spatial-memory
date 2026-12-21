@@ -13,7 +13,7 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Damped Duhamel kernel for a one-unit lookback. The time coordinate
 is the lag. At lag one the atom is the unreacted initial contribution.
-The second identity specifies the reaction part on rectangles. -/
+The reaction identity requires integrable lag weights on each tested rectangle. -/
 structure HeatStep (μ : Measure Ω) (k m : ℝ) where
   heat : ℝ → Ω → Measure Ω
   prob : ∀ s > 0, ∀ x, IsProbabilityMeasure (heat s x)
@@ -23,6 +23,7 @@ structure HeatStep (μ : Measure Ω) (k m : ℝ) where
   initial : ∀ x S, MeasurableSet S →
     (law x).real ({1} ×ˢ S) = Real.exp (-k) * (heat 1 x).real S
   reaction : ∀ x I S, MeasurableSet I → I ⊆ Ioo (0:ℝ) 1 → MeasurableSet S →
+    IntegrableOn (fun s => k * Real.exp (-k*s) * (heat s x).real S) I volume ∧
     (law x).real (I ×ˢ S) =
       ∫ s in I, k * Real.exp (-k*s) * (heat s x).real S
   minor : ∀ x S, MeasurableSet S →

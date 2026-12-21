@@ -44,7 +44,9 @@ def unitReactionUI (μ : Measure Ω) (s : F → ℝ → Sample Ω P S)
     (∫ b in Icc a (a+1), ∫ x in U, g b x ∂μ) ≤ ε
 
 /-- Small spatial sets give small drift on finite time horizons.
-The input balance is tested on arbitrary subintervals of length at most one. -/
+The input balance is tested on arbitrary subintervals of length at most one.
+The unit-window bound on magnitudes alone does not give time measurability
+of the averaged signed flux. -/
 theorem smallLeaksOfReactions {D : P → Set E}
     (hlaw : ∀ p, ∀ b ∈ N.laws p, ∀ e ∈ D p,
       (∑ i, (α e i : ℝ)*b i) = ∑ i, (β e i : ℝ)*b i)
@@ -54,8 +56,13 @@ theorem smallLeaksOfReactions {D : P → Set E}
     (ui : unitReactionUI μ s α β k)
     (bal : ∀ f a t, 0 ≤ a → t ∈ Icc a (a+1) →
       ∀ w : P → S → ℝ, (∀ p q, ∀ i ∈ N.mobile, w p i = w q i) →
+      let flux := fun (b : ℝ) (x : Ω) =>
+        w ((s f b).cell x) ⬝ᵥ reaction α β (k f x) ((s f b).value x)
+      Integrable ((s f t).pair w) μ ∧
+      (∀ᵐ b ∂volume.restrict (Icc a t), Integrable (flux b) μ) ∧
+      IntegrableOn (fun b => ∫ x, flux b x ∂μ) (Icc a t) volume ∧
       (∫ x, (s f t).pair w x ∂μ) - (∫ x, (s f a).pair w x ∂μ) =
-        ∫ b in Icc a t, ∫ x, w ((s f b).cell x) ⬝ᵥ reaction α β (k f x) ((s f b).value x) ∂μ) :
+        ∫ b in Icc a t, ∫ x, flux b x ∂μ) :
     SmallLeaks μ N s := by
   apply smallLeaksOfUnit
   intro ε hε
@@ -83,14 +90,14 @@ theorem smallLeaksOfReactions {D : P → Set E}
     exact Filter.Eventually.of_forall fun b => integral_nonneg fun x =>
       Finset.sum_nonneg fun _ _ => abs_nonneg _
   unfold Cells.charge
-  rw [bal f a t ha ht w hw.1.2.1]
+  obtain ⟨_,hspace,htime,hbal⟩ := bal f a t ha ht w hw.1.2.1
+  rw [hbal]
   apply abs_integral_le_integral_abs.trans
-  refine (integral_mono_of_nonneg (Filter.Eventually.of_forall fun _ => abs_nonneg _)
-    (hg.mono_set hsub) ?_).trans bound
-  filter_upwards [ae_mono (Measure.restrict_mono hsub le_rfl) hi] with b hb
+  refine (integral_mono_ae htime.integrable.abs (hg.mono_set hsub) ?_).trans bound
+  filter_upwards [ae_mono (Measure.restrict_mono hsub le_rfl) hi, hspace] with b hb hf
   apply abs_integral_le_integral_abs.trans
   rw [← integral_indicator hmB]
-  apply integral_mono_of_nonneg (Filter.Eventually.of_forall fun _ => abs_nonneg _)
+  apply integral_mono_ae hf.abs
     (integrable_indicator_iff hmB |>.mpr hb)
   apply Filter.Eventually.of_forall
   intro x

@@ -9,8 +9,8 @@ public import Mathlib
 
 AIM 484 asks about global attraction with positive diffusion. Here some species cannot diffuse.
 The sharp distinction is between finite-window activation and persistence of mobile species.
-The interval example constructs its own solution. The constant-rate result is conditional on LocalTheory for the supplied predicate and the Flow estimates. Other results use the weak, permanence and spectral
-hypotheses below. The theorem index and manuscript references are in the README.
+The interval example constructs its own solution. The constant-rate example assumes LocalTheory
+for the supplied predicate. The README indexes the weak, permanence and spectral hypotheses.
 -/
 
 namespace SpatialMemory
@@ -31,8 +31,8 @@ namespace Catalyst
 variable {Ω : Type*} [MeasurableSpace Ω]
 /-- Exact catalyst concentration for a seed x and growth rate γ. -/
 def logistic (γ t x : ℝ) : ℝ := x / (x + (1 - x) * Real.exp (-γ * t))
-/-- Damped Duhamel kernel for a one-unit lookback. The time coordinate is the lag. At lag one the atom is the unreacted initial contribution. The second identity specifies the reaction
-part on rectangles. -/
+/-- Damped Duhamel kernel for a one-unit lookback. The time coordinate is the lag. At lag one the atom is the unreacted initial contribution. The reaction identity requires integrable
+lag weights on each tested rectangle. -/
 structure HeatStep (μ : Measure Ω) (k m : ℝ) where
   heat : ℝ → Ω → Measure Ω
   prob : ∀ s > 0, ∀ x, IsProbabilityMeasure (heat s x)
@@ -42,6 +42,7 @@ structure HeatStep (μ : Measure Ω) (k m : ℝ) where
   initial : ∀ x S, MeasurableSet S →
     (law x).real ({1} ×ˢ S) = Real.exp (-k) * (heat 1 x).real S
   reaction : ∀ x I S, MeasurableSet I → I ⊆ Ioo (0:ℝ) 1 → MeasurableSet S →
+    IntegrableOn (fun s => k * Real.exp (-k*s) * (heat s x).real S) I volume ∧
     (law x).real (I ×ˢ S) =
       ∫ s in I, k * Real.exp (-k*s) * (heat s x).real S
   minor : ∀ x S, MeasurableSet S →
@@ -719,7 +720,7 @@ namespace SpatialMemory.Article
 section
 open MeasureTheory Set Filter Topology SpatialMemory.Catalyst
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {γ k m : ℝ}
-/-- Section 1. Under the Cycle identities with positive growth and heat minorization, a common core of positive measure and seed floor gives exponential pointwise and mean-square recovery for t ≥ 1. -/
+/-- Section 1. Under the Cycle identities with integrable lag weights, positive growth and heat minorization, a common core of positive measure and seed floor gives exponential pointwise and mean-square recovery for t ≥ 1. -/
 theorem cycle_recovery {Ka Kb : HeatStep μ k m} {c₀ : Ω → ℝ} {a b : ℝ → Ω → ℝ} (h : Cycle Ka Kb γ c₀ a b) (hγ : 0 < γ) (hm : 0 < m) {G : Set Ω} (hG : MeasurableSet G)
     {g q : ℝ} (hg : 0 < g) (hq : 0 < q) (hvol : g ≤ μ.real G) (hcore : ∀ x ∈ G, q ≤ c₀ x) : ∀ t ≥ (1:ℝ), let r := Real.exp (-(q*m*g/2)*(t-1))
       (∀ x, |a t x - 1| ≤ r ∧ |b t x - 1| ≤ 2*r) ∧ (∫ x, (a t x - 1)^2 ∂μ) ≤ r^2 ∧ (∫ x, (b t x - 1)^2 ∂μ) ≤ (2*r)^2 := by
@@ -728,7 +729,7 @@ theorem cycle_recovery {Ka Kb : HeatStep μ k m} {c₀ : Ω → ℝ} {a b : ℝ 
 theorem moment_limit {γ p : ℝ} (hγ : 0 < γ) (hp : 0 < p) {c : Ω → ℝ} (hc : Measurable c) (box : ∀ x, c x ∈ Icc (0 : ℝ) 1) :
     Tendsto (fun t => ∫ x, |logistic γ t (c x) - {z | 0 < c z}.indicator (fun _ => (1:ℝ)) x| ^ p ∂μ) atTop (𝓝 0) := by
   sorry
-/-- Section 1. If the fixed support has positive mass outside the core, one can choose a seed for each prescribed positive envelope tending to zero. -/
+/-- Section 1. For positive growth and a fixed measurable support with positive mass outside the core, a measurable seed equal to one on the core can make the L¹ error divided by any prescribed positive envelope tending to zero diverge to infinity. -/
 theorem arbitrarily_slow [TopologicalSpace Ω] [T2Space Ω] [SecondCountableTopology Ω] [OpensMeasurableSpace Ω] [NullSingletonClass μ] {E G : Set Ω}
     (he : MeasurableSet E) (hg : MeasurableSet G) (hge : G ⊆ E) (hvol : 0 < μ (E \ G)) {γ : ℝ} (hγ : 0 < γ)
     {R : ℝ → ℝ} (hR : ∀ t : ℝ, 0 < R t) (hr : Tendsto R atTop (𝓝 0)) : ∃ c : Ω → ℝ, Measurable c ∧ (∀ x, c x ∈ Icc (0:ℝ) 1) ∧
@@ -755,13 +756,13 @@ open Selection Set MeasureTheory
 variable {S E F Ω : Type*} [Fintype S] [Fintype E] [MeasurableSpace Ω]
 variable {μ : Measure Ω} [IsProbabilityMeasure μ] {α β : E → S → ℕ} {r : S → ℝ}
     {k : F → Ω → E → ℝ} {u G : F → ℝ → Ω → S → ℝ} {U B : ℝ}
-/-- Equation (3). The regularized weak chain rule gives the uniform budget and the full
-dissipation inequality on every closed time window. -/
+/-- Equation (3). The regularized chain rule gives a uniform budget. On each closed window,
+even from time zero, the dissipation is integrable in time and bounded in integral by the entropy drop. -/
 theorem entropy_budget (H : EntropyEvolution μ α β r k u G U B) {P : F → Type*} [∀ f, Fintype (P f)] (D : ∀ f, Data Ω (P f) S)
     {A : ∀ f, P f → Set S} {R : ∀ f, P f → Set E} {q : F → Ω → S → ℝ} (hr : ∀ f, (D f).r = r) (hD : ∀ f, (D f).Realizes μ α β (A f) (R f))
     (hq : ∀ f, (D f).Target μ α β (A f) (R f) (q f)) (hu : ∀ f t, 0 ≤ t → (D f).Compatible μ (u f t)) : Budget (totalH μ q u) (totalD μ α β r k u G) ∧
-    ∀ f a b, 0 ≤ a → a ≤ b → (∀ᵐ t ∂volume.restrict (Icc a b), Integrable (fun x => diss α β r (k f x) (u f t x) (G f t x)) μ) ∧
-      totalH μ q u f b + (∫ t in Icc a b, totalD μ α β r k u G f t) ≤ totalH μ q u f a := by
+    ∀ f a b, 0 ≤ a → a ≤ b → IntegrableOn (totalD μ α β r k u G f) (Icc a b) volume ∧ (∀ᵐ t ∂volume.restrict (Icc a b), Integrable
+        (fun x => diss α β r (k f x) (u f t x) (G f t x)) μ) ∧ totalH μ q u f b + (∫ t in Icc a b, totalD μ α β r k u G f t) ≤ totalH μ q u f a := by
   sorry
 end
 section
@@ -846,10 +847,10 @@ variable {H Y : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
 variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompactSpace X]
     {μ : Measure X} [IsProbabilityMeasure μ]
-/-- **Theorem 7.1.** Sharp uniform envelope over all positive measurable
+/-- **Corollary 7.1.** Sharp uniform envelope over all positive measurable
 layouts, with isometric inclusion of the form domain into ambient L².
 The classical spectral and Poisson data are inputs. The index zero of
-g and ψ is unused. Earlier coefficients vanish; the displayed order may
+g and ψ is unused. Earlier coefficients vanish. The displayed order may
 itself have zero coefficient. -/
 theorem ambient_limit [Nonempty X] (hc : ∀ x : X, Continuous (fun r : ℝ => μ.real (Metric.ball x r))) (hp : ∀ x : X, ∀ r > 0, 0 < μ.real (Metric.ball x r))
     {D : Form H Y (Layout μ)} {β : ℝ} (E : Evolution D β) {A : Type*} [NormedAddCommGroup A] [InnerProductSpace ℝ A]
@@ -866,11 +867,11 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 different diffusion times. These are the projected Poisson iterates. -/
 noncomputable def imbalance (G : V →ₗ[ℝ] V) (p q D E : ℝ) (a b : V) (n : ℕ) : V :=
   (p / D ^ n) • ((G ^ n) a) - (q / E ^ n) • ((G ^ n) b)
-/-- **Theorem 7.1.** Unequal diffusivities guarantee a nonzero first or second coefficient for nonzero initial data. -/
+/-- **Corollary 7.1.** With injective G, positive weights and distinct positive diffusivities, nonzero initial data give a nonzero first or second coefficient. -/
 theorem two_orders (G : V →ₗ[ℝ] V) (hg : Function.Injective G) {p q D E : ℝ} (hp : 0 < p) (hq : 0 < q) (hD : 0 < D) (hE : 0 < E)
     (hne : D ≠ E) {a b : V} (hn : a ≠ 0 ∨ b ≠ 0) : imbalance G p q D E a b 1 ≠ 0 ∨ imbalance G p q D E a b 2 ≠ 0 := by
   sorry
-/-- **Theorem 7.1.** With a common diffusivity, cancellation of the first Poisson
+/-- **Corollary 7.1.** With a common diffusivity, cancellation of the first Poisson
 projection leaves pure heat flow. The hypotheses describe the two weak
 equations in symmetric coordinates with diffusion tested on its positive-time domain. -/
 theorem free_heat (G : H →ₗ[ℝ] H) (hg : Function.Injective G) {p q D β : ℝ} (hD : 0 < D) (B : 0 < β) (a b : H) (hz : imbalance G p q D D a b 1 = 0)
@@ -889,14 +890,16 @@ variable {S E P Ω F : Type*} [Fintype S] [Fintype E] [Fintype P] [MeasurableSpa
     {enabled : P → Set E} {mobile : Set S}
     {tag : F → Ω → P} {κ : Ω → E → ℝ} {k : F → Ω → E → ℝ}
     {q : F → Ω → S → ℝ} {u G : F → ℝ → Ω → S → ℝ} {U K : ℝ}
-/-- Theorem 3.1. For a fixed mobile list, with reference padding, weak mass and chain
-tests and late lower-tail control, either uniform convergence test is equivalent to Emerg. -/
+/-- Theorem 3.1. With a fixed mobile list, compatible padded states, the entropy and charge tests
+and late lower-tail control, each uniform attraction test is equivalent to Emerg. On every [0,t]
+each tested flux is spatially integrable a.e. in time and its spatial average is time integrable. -/
 theorem emerging_charges (V : SpatialData μ α β r enabled mobile tag κ k q u G U K) (H : EntropyEvolution μ α β r k u G U K)
     {J : F → Type*} [∀ f, Fintype (J f)] (D : ∀ f, Data Ω (J f) S) {A : ∀ f, J f → Set S} {R : ∀ f, J f → Set E}
     (href : ∀ f, (D f).r = r) (hD : ∀ f, (D f).Realizes μ α β (A f) (R f)) (hq : ∀ f, (D f).Target μ α β (A f) (R f) (q f))
     (hu : ∀ f t, 0 ≤ t → (D f).Compatible μ (u f t)) (test : ∀ f t, 0 ≤ t → ∀ w : P → S → ℝ, (∀ p j, ∀ i ∈ mobile, w p i = w j i) →
-      (∫ x, w (tag f x) ⬝ᵥ (u f t x - q f x) ∂μ) - (∫ x, w (tag f x) ⬝ᵥ (u f 0 x - q f x) ∂μ) =
-        ∫ a in Icc 0 t, ∫ x, w (tag f x) ⬝ᵥ reaction α β (k f x) (u f a x) ∂μ) (ht : Tail μ (fun _ _ => univ) u) :
+      let flux := fun (a : ℝ) (x : Ω) => w (tag f x) ⬝ᵥ reaction α β (k f x) (u f a x)
+      (∀ᵐ a ∂volume.restrict (Icc 0 t), Integrable (flux a) μ) ∧ IntegrableOn (fun a => ∫ x, flux a x ∂μ) (Icc 0 t) volume ∧
+      (∫ x, w (tag f x) ⬝ᵥ (u f t x - q f x) ∂μ) - (∫ x, w (tag f x) ⬝ᵥ (u f 0 x - q f x) ∂μ) = ∫ a in Icc 0 t, ∫ x, flux a x ∂μ) (ht : Tail μ (fun _ _ => univ) u) :
     (Attracted (totalH μ q u) ↔ Emerg μ α β enabled mobile tag q u) ∧
     (Attracted (fun f t => ∫ x, ∑ i, |u f t x i - q f x i| ∂μ) ↔ Emerg μ α β enabled mobile tag q u) := by
   sorry
@@ -904,7 +907,7 @@ end
 section Structural
 open SpatialMemory.Selection
 open Set MeasureTheory Filter Topology SpatialMemory.Transfer SpatialMemory.Strength
-/-- A purely immobile siphon preserves its support in any bounded nonnegative mass-action evolution. -/
+/-- The sum on an immobile siphon is positive at time t ≥ 0 exactly when it is positive initially, under the box, continuity and resident ODE hypotheses. -/
 theorem siphon_support {V E : Type} [Fintype V] [Fintype E] (S : Finset V) (α β : E → V → ℕ) (k : E → ℝ) (v : ℝ → V → ℝ) (B : ℝ) (hB : 1 ≤ B)
     (siphon : ∀ e, k e ≠ 0 → (∃ i ∈ S, 0 < β e i) → ∃ i ∈ S, 0 < α e i) (box : ∀ t > 0, ∀ i, v t i ∈ Icc 0 B) (cont : ∀ i ∈ S, ContinuousOn (fun t => v t i) (Ici 0))
     (ode : ∀ t > 0, ∀ i ∈ S, HasDerivAt (fun r => v r i) (reaction α β k (v t) i) t) (t : ℝ) (ht : 0 ≤ t) : 0 < ∑ i ∈ S, v t i ↔ 0 < ∑ i ∈ S, v 0 i := by
@@ -976,11 +979,11 @@ theorem subdivision {H E L D G X Y : ℝ} (hd : 0 < D) (hl : 0 ≤ L) (_hg : 0 �
 theorem grouped_cancellation {n : ℕ} {X : Type} (d : Fin n → ℝ) (hd : Function.Injective d) (hp : ∀ i, 0 < d i) (g : Fin n → X → ℝ)
     (h : ∀ k : Fin n, ∀ x, ∑ i, g i x / d i ^ (k.val+1) = 0) : ∀ i x, g i x = 0 := by
   sorry
-/-- The inverse-power recurrence eliminates every earlier vanishing projection. -/
+/-- Iterating the recurrence through j earlier cancellations leaves the terminal coefficient and the jth projection. -/
 theorem projection_step {lam : ℝ} {j : ℕ} {a q : ℕ → ℝ} (step : ∀ k < j+1, a k = lam*a (k+1) - q k) (cancel : ∀ k < j, q k = 0) :
     a 0 = lam^(j+1)*a (j+1)-lam^j*q j := by
   sorry
-/-- Uniform approximation by patch averages and a localizing family determine the worst scaled norm. -/
+/-- Uniform approximation by integrable patch averages, a positive scale attaining the global peak and a localizing path determine the limiting scaled supremum. -/
 theorem layout_limit {X I Y : Type} [MeasurableSpace X] [Nonempty I] [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
     (ν : I → Measure X) [∀ i, IsProbabilityMeasure (ν i)] (h : I → ℝ) (j : ℕ) (H : ℝ → X → Y) (err : ℝ → I → ℝ) (τ : ℝ) (x₀ : X) (path : ℝ → I)
     (pos : ∀ i, 0 < h i) (ht : 0 < τ) (peak : ∀ s > 0, ∀ x, ‖H s x‖ ≤ ‖H τ x₀‖) (mass : ∀ᶠ t in atTop, t*h (path t) = τ) (localize : ∀ ε : ℝ, 0 < ε → ∀ᶠ t in atTop,

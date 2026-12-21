@@ -74,7 +74,7 @@ theorem directional_bound {t ε L : ℝ} (f : F) (ht : 0 ≤ t)
       exact mul_le_mul_of_nonneg_left hε hL
   have hdir : |charge μ s f t C w - charge μ s f 0 C w| ≤ t*J := by
     unfold charge
-    rw [h f t ht w hw.2.1]
+    rw [(h f t ht w hw.2.1).2.2.2]
     apply abs_integral_le_integral_abs.trans
     have hj : IntegrableOn (fun _ => J) (Icc 0 t) volume := integrableOn_const (by simp)
     refine (integral_mono_of_nonneg (Filter.Eventually.of_forall fun _ => abs_nonneg _) hj ?_).trans ?_
