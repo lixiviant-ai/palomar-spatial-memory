@@ -164,8 +164,10 @@ def VertexTruncation (μ : Measure Ω) (J : Ω → E → ℝ) (A : F → Ω → 
       (fun j => max 0 (b j - u f t x j) / (G.order j:ℝ)) i
     (∀ t, 0 < t → Integrable (d t) μ) ∧
     ∀ s t, 0 < s → s ≤ t →
-      (∫ x, d t x ∂μ) - (∫ x, d s x ∂μ) ≤
-        ∫ r in Icc s t, ∫ x, -(∑ i, if u f r x i < b i then layerField G (J x) (u f r x) i / (G.order i:ℝ) else 0) ∂μ
+      let flux := fun (r : ℝ) (x : Ω) => -(∑ i, if u f r x i < b i then layerField G (J x) (u f r x) i / (G.order i:ℝ) else 0)
+      (∀ᵐ r ∂volume.restrict (Icc s t), Integrable (flux r) μ) ∧
+      IntegrableOn (fun r => ∫ x, flux r x ∂μ) (Icc s t) volume ∧
+      (∫ x, d t x ∂μ) - (∫ x, d s x ∂μ) ≤ ∫ r in Icc s t, ∫ x, flux r x ∂μ
 
 /-- Theorem 5.1, descending orders, starting with finite-window activation.
 The diffusion inputs are the scalar truncation test and a unit heat delay
@@ -357,10 +359,12 @@ theorem strictOrderedCuts [Nonempty V] (μ : Measure Ω) [IsProbabilityMeasure �
     (test : ∀ f z, z ∈ Ioo (0:ℝ) 1 →
       (∀ t, 0 < t → Integrable (fun x => shortfall r n z (A f x) (u f t x)) μ) ∧
       ∀ s t, 0 < s → s ≤ t →
+        let flux := fun (a : ℝ) (x : Ω) => ∑ i,
+          if i ∈ A f x ∧ u f a x i < level r n z i then R x (u f a x) i / n i else 0
+        (∀ᵐ a ∂volume.restrict (Ioc s t), Integrable (flux a) μ) ∧
+        IntegrableOn (fun a => ∫ x, flux a x ∂μ) (Ioc s t) volume ∧
         budget μ r n z (A f) (u f t) - budget μ r n z (A f) (u f s) ≤
-          -(∫ a in Ioc s t, ∫ x, ∑ i,
-            if i ∈ A f x ∧ u f a x i < level r n z i then
-              R x (u f a x) i / n i else 0 ∂μ))
+          -(∫ a in Ioc s t, ∫ x, flux a x ∂μ))
     (heat : HigherHeat μ A u n) (ha : Act μ A u) : Tail μ A u := by
   refine orderedCuts μ A u n r R U hn hr
     (fun f t ht => compare f (init f) (fun _ _ => faces) t ht.le) ?_ test heat ha

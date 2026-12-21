@@ -1,21 +1,29 @@
 version: v0.4
 project:
   name: Spatial Memory and Global Attraction in Complex-Balanced Reaction Networks with Immobile Species
-  description: AIM problem 484 asks whether bounded global classical solutions of complex-balanced reaction-diffusion
+  description: 'AIM problem 484 asks whether bounded global classical solutions of complex-balanced reaction-diffusion
     systems with positive diffusivities converge to the positive equilibrium even when their class contains
-    boundary equilibria. We ask how attraction can fail when some species cannot diffuse. On a reflecting
-    interval we construct a three-species solution with a positive compatible equilibrium. All species
-    activate, yet the sole mobile concentration tends uniformly to zero. One rate pair vanishes at an
-    endpoint. A six-species example retains constant positive rates and initial concentrations bounded
-    away from zero. A conserved difference between immobile concentrations controls how long each site
-    remains reactive. Under a band-volume condition and classical local solution, heat and continuation
-    hypotheses, we prove global existence for the selected flow and uniform convergence to a boundary
-    state for sufficiently large rate parameter and then sufficiently small positive amplitude. For bounded
-    families we relate activation, mobile persistence and late lower-tail control under explicit restart
+    boundary equilibria. We study what changes when some species cannot diffuse. In a catalytic cycle
+    with positive growth, a positive seed floor on a core of positive measure and the stated heat comparison,
+    both mobile species recover exponentially. The immobile catalyst retains its initial support. On a
+    second-countable Hausdorff probability space with measurable open sets and null singletons, its L1
+    convergence can be arbitrarily slow if the support has positive measure outside the core.
+
+
+    On a reflecting interval we construct a three-species solution with a positive compatible equilibrium.
+    All species activate, yet the sole mobile concentration tends uniformly to zero. One rate pair vanishes
+    at an endpoint. A six-species example has constant positive rates and initial concentrations bounded
+    away from zero. Under the order and band-volume hypotheses, for sufficiently large rate parameter
+    and then sufficiently small positive amplitude, Lean proves global continuation and uniform convergence
+    to a boundary state for a flow satisfying the supplied predicate. The classical application requires
+    a predicate enforcing the mobile PDE and Neumann conditions and a proof of local theory for it.
+
+
+    For bounded families we relate activation, mobile persistence and late lower-tail control under restart
     assumptions. Given that late control and the weak evolution tests, uniform attraction is equivalent
     to asymptotic agreement on conservation laws exposed as reaction regions disappear. We also give tests
     for spatial compatibility and coercivity, characterize optimal interval arrays among positive Neumann
-    modes and derive sharp worst-case decay for fixed profiles under spectral hypotheses.
+    modes and derive sharp worst-case decay for fixed profiles under spectral hypotheses.'
   authors:
   - Michael Mislan
   license: Apache-2.0
@@ -46,10 +54,12 @@ sources:
   author_endorsement: not-contacted
 - title: Global attraction and uniform relaxation in complex-balanced reaction-diffusion systems
   type: paper
-  relationship: background
+  relationship: adapts
   location: Theorems 1.1-1.2, https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000263&version=1
     and https://github.com/lixiviant-ai/palomar-spatial-uniform-relaxation/tree/ea1a68548503c881d15778604a70408075cbcc3a
   author_endorsement: not-contacted
+  note: SelectionLocal adapts the companion proof of finite-dimensional equilibrium selection to the local
+    conservation constraints of the immobile species.
   authors:
   - Michael Mislan
 - title: Uniform permanence of endotactic reaction networks with measurable rates
@@ -134,17 +144,20 @@ fidelity:
     fixes one mobile list, normalizes whole lifts and uses the sum of coordinate absolute errors. The
     fixed-class test uses common tags and target. Restart invokes projected fixed-start permanence. The
     transfer results use scalar truncation and heat comparison, or mass and differentiable energy tests
-    with Poincare. Necessity of the cut test needs empty initial mobile pools for each catalyst seed.
-    Placement is compared on positive Neumann modes, with zero-length padding. Identification with the
-    heat norm is classical. The family envelope uses abstract restriction, compact form, eigenpair, semigroup
-    and Poisson hypotheses. The common-diffusivity statement tests diffusion only on its positive-time
-    domain. The sharp constant is in the symmetric norm. The interval model constructs a mild solution
-    by uniform graph closure. In the constant-rate result P identifies the chosen classical solution.
-    The flow assumptions include positivity, regularity, mass, a half-interval Neumann estimate and continuation.
-    LocalTheory supplies a zero-amplitude solution and finite-time dependence. The smooth difference is
-    a supporting specialization. The matrix comparison is for bounded perturbations of measurable finite-dimensional
-    operators on an atomless vessel. The broader spectral arguments use explicit analytic estimates. No
-    general existence or unconditional persistence theorem is claimed.
+    with Poincare. Both truncation tests require spatial integrability of the tested flux at almost every
+    time on each window and time integrability of its spatial integral. Necessity of the cut test needs
+    empty initial mobile pools for each catalyst seed. Placement is compared on positive Neumann modes,
+    with zero-length padding. Identification with the heat norm is classical. The family envelope uses
+    abstract restriction, compact form, eigenpair, semigroup and Poisson hypotheses. The common-diffusivity
+    statement tests diffusion only on its positive-time domain. The sharp constant is in the symmetric
+    norm. The interval model constructs a mild solution by uniform graph closure. In the constant-rate
+    result P is arbitrary. The conclusion supplies a global Flow satisfying P. For the classical application,
+    P must enforce the mobile equation and Neumann boundary conditions and LocalTheory must be established
+    for that P. The flow assumptions include positivity, regularity, mass, a half-interval Neumann estimate
+    and continuation. LocalTheory supplies a zero-amplitude solution and finite-time dependence. The smooth
+    difference is a supporting specialization. The matrix comparison is for bounded perturbations of measurable
+    finite-dimensional operators on an atomless vessel. The broader spectral arguments use explicit analytic
+    estimates. No general existence or unconditional persistence theorem is claimed.
 review:
   status: self-assessed
   notes: Agent-assisted statement and proof review. No independent human review is claimed.
@@ -244,9 +257,11 @@ alignment:
     lean: SpatialMemory.Article.descending_orders
     module: Solution
     status: proved
-    note: Theorem 5.1. A scalar convex truncation inequality and high-order heat comparison imply late
-      tail control from activation for balanced layers. Layer balance and a scalar truncation test control
-      the volume of depleted species. Higher-order heat comparison allows induction down the orders.
+    note: Theorem 5.1. A scalar convex truncation inequality with integrable tested flux and high-order
+      heat comparison imply late tail control from activation for balanced layers. On each positive closed
+      time window, the tested edge flux is spatially integrable almost everywhere in time and its spatial
+      integral is time integrable. Layer balance makes the deficit nonincreasing. Higher-order heat comparison
+      allows induction down the orders.
   - source: Paper, Lemma 4.1
     lean: SpatialMemory.Article.uniform_restart
     module: Solution
@@ -333,23 +348,26 @@ alignment:
     lean: SpatialMemory.Article.constant_extinction
     module: Solution
     status: proved
-    note: Theorem 4.7. Under the order and band hypotheses, for sufficiently large K and any solution
-      predicate satisfying LocalTheory, all sufficiently small A > 0 admit a global selected flow and
-      a positive compatible equilibrium. The scaled mobile field is O(t^(-3/4)) and the fields converge
-      uniformly to a boundary state. Flow includes the heat and continuation estimates. Here k >= 2, n
-      >= k+6, 2k <= 3m, theta >= 3k/4 and L >= 3k. The continuous difference a takes values in [0,1].
-      The mass of h <= a <= 2h must be at least rho times h^(k-theta) for all sufficiently small h > 0,
-      with rho > 0. The library verifies the smooth example a(x)=x^2 on the unit interval. Derive a catalyst
-      floor, control the two exchange fluxes, close the mobile mean comparison, continue globally and
-      sum the uniform tails. A scalar intermediate value argument supplies a positive target with the
-      same invariants.
+    note: Theorem 4.7. Under the order and band hypotheses, for sufficiently large K and any predicate
+      P satisfying LocalTheory, all sufficiently small A > 0 admit a global flow satisfying P and a positive
+      compatible equilibrium. The scaled mobile field is O(t^(-3/4)) and the fields converge uniformly
+      to a boundary state. For the classical interpretation P must enforce the mobile PDE and Neumann
+      conditions and LocalTheory must hold for that choice. Here k >= 2, n >= k+6, 2k <= 3m, theta >=
+      3k/4 and L >= 3k. The continuous difference a takes values in [0,1]. The mass of h <= a <= 2h must
+      be at least rho times h^(k-theta) for all sufficiently small h > 0, with rho > 0. Flow records resident
+      equations, regularity, positivity, mobile mean balance, heat control and a continuation alternative.
+      LocalTheory assumes finite-time dependence at zero amplitude for the supplied predicate. The library
+      verifies the band condition for a(x)=x^2 on the unit interval. Derive a catalyst floor, control
+      the two exchange fluxes, close the mobile mean comparison, continue globally and sum the uniform
+      tails. A scalar intermediate value argument supplies a positive target with the same invariants.
   - source: Paper, Theorem 5.4
     lean: SpatialMemory.Article.ordered_cuts
     module: Solution
     status: proved
-    note: For the stated reaction cut, weak deficit test and heat comparison, activation implies late
-      lower-tail control. Apply the sign condition pointwise and descend through orders using deficit
-      monotonicity.
+    note: For the stated reaction cut, weak deficit test with integrable tested flux and heat comparison,
+      activation implies late lower-tail control. On every window (s,t] with s > 0, the tested cut sum
+      is spatially integrable for almost every time and its spatial integral is time integrable. Apply
+      the sign condition pointwise and descend through orders using deficit monotonicity.
   - source: Paper, Theorem 5.5
     lean: SpatialMemory.Article.matrix_criterion
     module: Solution

@@ -21,9 +21,8 @@ def Fields.bounded (u : Fields Ω) (life : Set ℝ) :=
   ∃ U : ℝ, ∀ t ∈ life, ∀ x, u.b t x ≤ U ∧ u.c t x ≤ U ∧ u.e t x ≤ U ∧
     u.y t x ≤ U ∧ u.z t x ≤ U
 
-/-- Scaled classical solution on its maximal interval. Time starts at 1.
-The only PDE consequences used for the diffusing field are the mass
-identity, mean-free heat estimate, regularity and continuation. -/
+/-- Flow records the resident equations, positivity, regularity, the mobile mean identity,
+a heat estimate and continuation from time 1. It does not impose the mobile PDE or boundary conditions. -/
 structure Flow (μ : Measure Ω) (a : Ω → ℝ) (m n k : ℕ) (A K L θ H : ℝ)
     extends Fields Ω where
   life : Set ℝ
@@ -347,9 +346,8 @@ theorem chooseSmall (m n k : ℕ) (θ K L D : ℝ) (hM : 1 ≤ M) :
   exact ⟨⟨h0,h1⟩,h2,h3,h4,h5⟩
 
 
-/-- The predicate P selects the actual solution of the mobile equation.
-The zero-amplitude system is linear in b,y after solving for e,c,z.
-Only fixed-interval continuous dependence in b,z is needed. -/
+/-- P is arbitrary. For a classical PDE application choose P enforcing the mobile equation
+and Neumann boundary conditions and prove LocalTheory for that P, including finite-time dependence at zero amplitude. -/
 def LocalTheory (μ : Measure Ω) (a : Ω → ℝ) (m n k : ℕ) (K L θ H : ℝ)
     (P : ℝ → Fields Ω → Prop) :=
   ∀ t₀ : ℝ, 1 ≤ t₀ → ∃ v : Flow μ a m n k 0 K L θ H, t₀ ∈ v.life ∧

@@ -80,7 +80,8 @@ theorem test_nonpos {u : V → ℝ} {z : ℝ} {J : E → ℝ} (hz : 0 < z)
 
 /-- Generic integrated truncation inequality for arbitrary concentration cutoffs.
 Inactive species remain zero so their contributions to increments vanish.
-The reservoir has no deficit at any admissible cutoff. -/
+The tested flux is spatially integrable at almost every time on each window,
+and its spatial integral is time integrable. The reservoir has no deficit. -/
 def WeakTruncation (μ : Measure Ω) (J : Ω → E → ℝ) (A : F → Ω → Set V)
     (u : F → ℝ → Ω → V → ℝ) : Prop :=
   ∀ f (b : V → ℝ), (∀ i, 0 ≤ b i ∧ b i ≤ G.ref i) →
@@ -88,8 +89,10 @@ def WeakTruncation (μ : Measure Ω) (J : Ω → E → ℝ) (A : F → Ω → Se
       (fun j => max 0 (b j - u f t x j) / (G.order j:ℝ)) i
     (∀ t, 0 < t → Integrable (d t) μ) ∧
     ∀ s t, 0 < s → s ≤ t →
-      (∫ x, d t x ∂μ) - (∫ x, d s x ∂μ) ≤
-        ∫ r in Icc s t, ∫ x, G.test (J x) (u f r x) b ∂μ
+      let flux := fun (r : ℝ) (x : Ω) => G.test (J x) (u f r x) b
+      (∀ᵐ r ∂volume.restrict (Icc s t), Integrable (flux r) μ) ∧
+      IntegrableOn (fun r => ∫ x, flux r x ∂μ) (Icc s t) volume ∧
+      (∫ x, d t x ∂μ) - (∫ x, d s x ∂μ) ≤ ∫ r in Icc s t, ∫ x, flux r x ∂μ
 
 /-- Theorem 5.1, descending orders, starting with finite-window activation.
 The diffusion inputs are the scalar truncation test and a unit heat delay
@@ -114,7 +117,7 @@ theorem activation_to_tail [Nonempty V] {μ : Measure Ω} [IsProbabilityMeasure 
   refine ⟨h.1,?_⟩
   intro s hs t _ hst
   apply sub_nonpos.mp
-  refine (h.2 s t hs hst).trans ?_
+  refine (h.2 s t hs hst).2.2.trans ?_
   apply setIntegral_nonpos measurableSet_Icc
   intro v hv
   apply integral_nonpos

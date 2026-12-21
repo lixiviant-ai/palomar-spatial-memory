@@ -23,10 +23,12 @@ theorem orderedCuts [Nonempty V] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (test : ∀ f z, z ∈ Ioo (0:ℝ) 1 →
       (∀ t, 0 < t → Integrable (fun x => shortfall r n z (A f x) (u f t x)) μ) ∧
       ∀ s t, 0 < s → s ≤ t →
+        let flux := fun (a : ℝ) (x : Ω) => ∑ i,
+          if i ∈ A f x ∧ u f a x i < level r n z i then R x (u f a x) i / n i else 0
+        (∀ᵐ a ∂volume.restrict (Ioc s t), Integrable (flux a) μ) ∧
+        IntegrableOn (fun a => ∫ x, flux a x ∂μ) (Ioc s t) volume ∧
         budget μ r n z (A f) (u f t) - budget μ r n z (A f) (u f s) ≤
-          -(∫ a in Ioc s t, ∫ x, ∑ i,
-            if i ∈ A f x ∧ u f a x i < level r n z i then
-              R x (u f a x) i / n i else 0 ∂μ))
+          -(∫ a in Ioc s t, ∫ x, flux a x ∂μ))
     (heat : HigherHeat μ A u n) (ha : Act μ A u) : Tail μ A u := by
   apply tail_of_comparison hn hr (fun f t ht x i => (hu f t ht x i).1) _ heat ha
   intro f z hz hz'
@@ -34,7 +36,7 @@ theorem orderedCuts [Nonempty V] (μ : Measure Ω) [IsProbabilityMeasure μ]
   refine ⟨hi,?_⟩
   intro s hs t _ hst
   apply sub_nonpos.mp
-  apply (hb s t hs hst).trans
+  apply (hb s t hs hst).2.2.trans
   apply neg_nonpos.mpr
   apply integral_nonneg_of_ae
   filter_upwards [ae_restrict_mem measurableSet_Ioc] with a ha'

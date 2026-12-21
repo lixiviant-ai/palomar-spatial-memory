@@ -10,8 +10,7 @@ public import SpatialMemory
 
 AIM 484 asks about global attraction with positive diffusion. Here some species cannot diffuse.
 The sharp distinction is between finite-window activation and persistence of mobile species.
-The interval example constructs its own solution. The constant-rate example takes local classical
-theory and a heat estimate as inputs. Other results use the weak, permanence and spectral
+The interval example constructs its own solution. The constant-rate result is conditional on LocalTheory for the supplied predicate and the Flow estimates. Other results use the weak, permanence and spectral
 hypotheses below. The theorem index and manuscript references are in the README.
 -/
 
@@ -115,7 +114,7 @@ end ActivationTests
 section LayeredTransfer
 open MeasureTheory Set SpatialMemory SpatialMemory.Transfer
 variable {V E Ω F L K : Type} [Fintype V] [Fintype E] [Fintype K] [MeasurableSpace Ω]
-/-- Theorem 5.1. A scalar convex truncation inequality and high-order
+/-- Theorem 5.1. A scalar convex truncation inequality with integrable tested flux and high-order
 heat comparison imply late tail control from activation for balanced layers. -/
 theorem descending_orders (G : Layers V E L) [Nonempty V] {μ : Measure Ω} [IsProbabilityMeasure μ] {A : F → Ω → Set V} {u : F → ℝ → Ω → V → ℝ} {J : Ω → E → ℝ}
     (hn : ∀ i, 0 < G.order i) (hr : ∀ i, 0 < G.ref i) (hu : ∀ f t, 0 < t → ∀ x i, 0 ≤ u f t x i) (hj : ∀ x e, 0 ≤ J x e) (hb : ∀ x, G.Balanced (J x))
@@ -242,21 +241,24 @@ section ConstantRates
 open Set Filter Topology MeasureTheory SpatialMemory.Strength.Six
 variable {Ω : Type} [MeasurableSpace Ω] [TopologicalSpace Ω] [CompactSpace Ω] [BorelSpace Ω]
   {μ : Measure Ω} [IsProbabilityMeasure μ] {a : Ω → ℝ} {m n k : ℕ} {θ L H : ℝ}
-/-- Theorem 4.7. Under the order and band hypotheses, for sufficiently large K and any solution predicate satisfying LocalTheory, all sufficiently small A > 0 admit a global selected flow and a positive compatible equilibrium. The scaled mobile field is O(t^(-3/4)) and the fields converge uniformly to a boundary state. Flow includes the heat and continuation estimates. -/
+/-- Theorem 4.7. Under the order and band hypotheses, for sufficiently large K and any predicate P satisfying LocalTheory, all sufficiently small A > 0 admit a global flow satisfying P and a positive compatible equilibrium. The scaled mobile field is O(t^(-3/4)) and the fields converge uniformly to a boundary state. For the classical interpretation P must enforce the mobile PDE and Neumann conditions and LocalTheory must hold for that choice. -/
 theorem constant_extinction (ha : Continuous a) (ha' : ∀ x, a x ∈ Icc 0 1) (hk : 2 ≤ k) (hn : k+6 ≤ n) (hkm : 2*k ≤ 3*m) (hθ : 3*(k:ℝ)/4 ≤ θ) (hL : 3*(k:ℝ) ≤ L)
     {ρ : ℝ} (hρ : 0 < ρ) (law : ∀ᶠ h : ℝ in 𝓝[>] 0, ρ*h^((k:ℝ)-θ) ≤ μ.real {x | h ≤ a x ∧ a x ≤ 2*h}) (hH : 0 ≤ H) :
     ∀ᶠ K : ℝ in atTop, ∀ P : ℝ → Fields Ω → Prop, LocalTheory μ a m n k K L θ H P → ∀ᶠ A : ℝ in 𝓝[>] 0, Compatible μ a m n A ∧
         ∃ (u : Flow μ a m n k A K L θ H) (M D : ℝ), P A u.toFields ∧ 1 ≤ M ∧ 2 ≤ D ∧ u.life = Ici 1 ∧ u.toFields.bounded u.life ∧ Decay u.toFields a M D := by
   exact SpatialMemory.Strength.Six.extinction ha ha' hk hn hkm hθ hL hρ law hH
 end ConstantRates
-/-- For the stated reaction cut, weak deficit test and heat comparison, activation implies late lower-tail control. -/
+/-- For the stated reaction cut, weak deficit test with integrable tested flux and heat comparison, activation implies late lower-tail control. -/
 theorem ordered_cuts {Ω V F : Type} [MeasurableSpace Ω] [Fintype V] [Nonempty V] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (A : F → Ω → Set V) [∀ f x, DecidablePred (· ∈ A f x)] (u : F → ℝ → Ω → V → ℝ) (n : V → ℕ) (r : V → ℝ) (R : Ω → (V → ℝ) → V → ℝ) (U : V → ℝ)
     (hn : ∀ i, 0 < n i) (hr : ∀ i, 0 < r i) (hu : ∀ f t, 0 < t → ∀ x i, u f t x i ∈ Icc 0 (U i)) (cut : ∀ f x (v : V → ℝ), (∀ i, v i ∈ Icc 0 (U i)) →
       ∀ z ∈ Ioo (0:ℝ) 1, 0 ≤ ∑ i, if i ∈ A f x ∧ v i < level r n z i then R x v i / n i else 0) (test : ∀ f z, z ∈ Ioo (0:ℝ) 1 →
       (∀ t, 0 < t → Integrable (fun x => shortfall r n z (A f x) (u f t x)) μ) ∧ ∀ s t, 0 < s → s ≤ t →
-        budget μ r n z (A f) (u f t) - budget μ r n z (A f) (u f s) ≤ -(∫ a in Ioc s t, ∫ x, ∑ i, if i ∈ A f x ∧ u f a x i < level r n z i then
-              R x (u f a x) i / n i else 0 ∂μ)) (heat : HigherHeat μ A u n) (ha : Act μ A u) : Tail μ A u := by
+        let flux := fun (a : ℝ) (x : Ω) => ∑ i,
+          if i ∈ A f x ∧ u f a x i < level r n z i then R x (u f a x) i / n i else 0
+        (∀ᵐ a ∂volume.restrict (Ioc s t), Integrable (flux a) μ) ∧ IntegrableOn (fun a => ∫ x, flux a x ∂μ) (Ioc s t) volume ∧
+        budget μ r n z (A f) (u f t) - budget μ r n z (A f) (u f s) ≤ -(∫ a in Ioc s t, ∫ x, flux a x ∂μ)) (heat : HigherHeat μ A u n) (ha : Act μ A u) :
+    Tail μ A u := by
   exact SpatialMemory.Strength.orderedCuts μ A u n r R U hn hr hu cut test heat ha
 open scoped InnerProductSpace
 /-- For uniformly bounded measurable finite-dimensional fields on the stated atomless probability space, the uniform joint distance estimate is equivalent to an almost-everywhere resident gap and an integrated mobile gap after orthogonal elimination. -/
